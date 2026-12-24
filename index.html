@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Соседская полка — вещи соседей за 5 минут</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/unbounded@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/unbounded@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<style>
+:root{
+  --terra:#D9573B; --terra-d:#B8432B; --mustard:#E9B23C; --cream:#F7EFE2; --paper:#FFFBF4;
+  --ink:#1F2A44; --ink-2:#4A5470; --sage:#7FA885; --teal:#1F8A86; --line:#E6DCCB;
+  --r:18px; --shadow:0 10px 30px rgba(31,42,68,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3,.logo-word{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em;margin:0}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+/* grain */
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.06;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:sticky;top:0;z-index:20;background:rgba(247,239,226,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-word{font-size:17px;line-height:1.05}
+.logo-word small{display:block;font-size:17px;color:var(--terra)}
+.nav nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav nav button{border:0;background:none;padding:9px 14px;border-radius:999px;font-weight:600;color:var(--ink-2)}
+.nav nav button.on,.nav nav button:hover{background:var(--ink);color:var(--paper)}
+.badge{background:var(--terra);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;margin-left:4px}
+main{position:relative;z-index:1}
+section.page{display:none;padding:36px 0 70px}
+section.page.on{display:block}
+.btn{border:0;border-radius:999px;padding:14px 24px;font-weight:800;font-size:15px;background:var(--terra);color:#fff;transition:.15s}
+.btn:hover{background:var(--terra-d);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn.small{padding:9px 16px;font-size:14px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.02}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero p.lead{font-size:19px;color:var(--ink-2);max-width:520px;margin:20px 0 28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+.stats b{font-family:Unbounded;font-size:26px;display:block}
+.stats span{color:var(--ink-2);font-size:14px}
+.house-art{background:var(--paper);border-radius:28px;box-shadow:var(--shadow);padding:22px;position:relative;overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:60px}
+.step{background:var(--paper);border-radius:var(--r);padding:24px;border:1px solid var(--line)}
+.step .num{font-family:Unbounded;color:var(--terra);font-size:30px}
+.step h3{font-size:18px;margin:8px 0}
+.step p{margin:0;color:var(--ink-2)}
+/* catalog */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 22px}
+.search{flex:1;min-width:220px;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:12px 18px;font:inherit}
+.search:focus{outline:none;border-color:var(--ink)}
+.chip{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 15px;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--paper);border-radius:var(--r);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card .pic{height:130px;display:grid;place-items:center;font-size:56px}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-family:Manrope;font-weight:800;font-size:17px}
+.meta{font-size:13px;color:var(--ink-2)}
+.price{font-family:Unbounded;font-size:18px}
+.price.free{color:var(--teal)}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--cream)}
+.empty{padding:40px;text-align:center;color:var(--ink-2)}
+/* building */
+.bld-wrap{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:start}
+.building{background:var(--ink);padding:16px 14px 0;border-radius:24px 24px 6px 6px;position:relative;width:300px}
+.roof{position:absolute;left:50%;top:-46px;transform:translateX(-50%);width:0;height:0;border-left:166px solid transparent;border-right:166px solid transparent;border-bottom:48px solid var(--terra)}
+.floor{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:10px;cursor:pointer;margin-bottom:4px}
+.floor:hover,.floor.on{background:rgba(255,255,255,.12)}
+.floor .fn{width:24px;color:#c9cfdf;font-size:12px;font-weight:700}
+.win{width:48px;height:30px;border-radius:6px;background:#2f3b5a;position:relative}
+.win.has{background:var(--mustard);box-shadow:0 0 14px rgba(233,178,60,.6)}
+.win.has:after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--ink)}
+.door{height:44px;width:70px;background:var(--terra);margin:10px auto 0;border-radius:10px 10px 0 0}
+.floor-panel{background:var(--paper);border-radius:var(--r);padding:22px;border:1px solid var(--line);min-height:300px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--ink-2);margin:10px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+/* calc */
+.calc{display:grid;grid-template-columns:.9fr 1.1fr;gap:26px}
+.panel{background:var(--paper);border-radius:var(--r);padding:24px;border:1px solid var(--line)}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+input[type=number],input[type=text],select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--terra)}
+.verdict{border-radius:16px;padding:18px;margin-top:16px;font-weight:700;font-size:17px}
+.verdict.buy{background:#E9EEF7}
+.verdict.rent{background:#FBE3DC}
+.verdict.share{background:#DDEFE9}
+.bars{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.bar-l{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:4px}
+.bar{height:26px;border-radius:8px;background:var(--cream);overflow:hidden}
+.bar>div{height:100%;border-radius:8px;transition:width .4s}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(31,42,68,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--paper);border-radius:24px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:26px;position:relative}
+.close{position:absolute;right:16px;top:14px;border:0;background:var(--cream);width:36px;height:36px;border-radius:50%;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal .dh{font-size:12px;color:var(--ink-2);text-align:center;font-weight:700}
+.cal button{border:0;border-radius:9px;padding:9px 0;background:#fff;font-weight:600}
+.cal button:disabled{opacity:.3;cursor:default;text-decoration:line-through}
+.cal button.sel{background:var(--terra);color:#fff}
+.cal button.mid{background:#F6C9BD}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.cal-head button{border:0;background:var(--cream);border-radius:10px;padding:6px 12px;font-weight:800}
+.sum{background:var(--cream);border-radius:14px;padding:14px;margin-top:14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-weight:700;z-index:60;transition:.3s}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.my-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--ink-2);font-size:14px;position:relative;z-index:1}
+@media (max-width:860px){
+  .hero,.calc,.bld-wrap{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .nav nav{display:none}
+  .mnav{display:flex!important}
+  .building{margin:50px auto 0}
+}
+.mnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);z-index:30;justify-content:space-around;padding:6px 0}
+.mnav button{border:0;background:none;font-size:11px;font-weight:700;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:2px}
+.mnav button.on{color:var(--terra)}
+.mnav button span{font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#" onclick="go('home');return false">
+      <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M8 28 L32 8 L56 28" fill="none" stroke="#D9573B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="14" y="28" width="36" height="28" rx="4" fill="#1F2A44"/>
+        <rect x="18" y="38" width="28" height="4" rx="2" fill="#E9B23C"/>
+        <rect x="18" y="48" width="28" height="4" rx="2" fill="#E9B23C"/>
+        <rect x="21" y="31" width="7" height="7" rx="1.5" fill="#7FA885"/>
+        <circle cx="38" cy="45" r="3" fill="#F7EFE2"/>
+      </svg>
+      <span class="logo-word">Соседская<small>полка</small></span>
+    </a>
+    <nav>
+      <button data-p="home" class="on">Главная</button>
+      <button data-p="catalog">Вещи соседей</button>
+      <button data-p="building">Схема дома</button>
+      <button data-p="calc">Купить или взять?</button>
+      <button data-p="add">Поделиться вещью</button>
+      <button data-p="my">Мои брони <span class="badge" id="myCount">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="page on" id="home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="tag">ЖК «Северный парк» · корпус 2</span>
+        <h1 style="margin-top:14px">Вещь соседа —<br><em>за 5 минут</em>,<br>без поездок</h1>
+        <p class="lead">Перфоратор, стремянка, палатка или моющий пылесос уже есть у кого-то в вашем доме. Бронируйте на нужные даты и забирайте на этаже или в «полке» в холле.</p>
+        <div class="cta">
+          <button class="btn" onclick="go('catalog')">Найти вещь</button>
+          <button class="btn ghost" onclick="go('calc')">Посчитать выгоду</button>
+        </div>
+        <div class="stats">
+          <div><b id="stItems">0</b><span>вещей в доме</span></div>
+          <div><b id="stFloors">0</b><span>этажей делятся</span></div>
+          <div><b id="stFree">0</b><span>бесплатно</span></div>
+        </div>
+      </div>
+      <div class="house-art">
+        <svg viewBox="0 0 420 380" width="100%" role="img" aria-label="Иллюстрация: соседи передают вещи между окнами">
+          <rect x="0" y="0" width="420" height="380" fill="#FFFBF4"/>
+          <path d="M70 120 L210 30 L350 120" fill="#D9573B"/>
+          <rect x="85" y="118" width="250" height="250" rx="10" fill="#1F2A44"/>
+          <g id="artWins"></g>
+          <rect x="185" y="300" width="50" height="68" rx="8" fill="#D9573B"/>
+          <path d="M150 182 C 190 150, 230 150, 270 182" fill="none" stroke="#E9B23C" stroke-width="4" stroke-dasharray="7 7"/>
+          <text x="210" y="148" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="15" fill="#E9B23C">дрель → 7 этаж</text>
+          <circle cx="330" cy="60" r="20" fill="#E9B23C"/>
+        </svg>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">01</div><h3>Найдите вещь</h3><p>Поиск по дому: что есть, на каком этаже, бесплатно или за символическую плату.</p></div>
+      <div class="step"><div class="num">02</div><h3>Забронируйте даты</h3><p>Календарь показывает свободные дни. Залог не наличными — сумма замораживается на карте.</p></div>
+      <div class="step"><div class="num">03</div><h3>Заберите на этаже</h3><p>Сосед передаёт лично или оставляет в шкафу-«полке» в холле. Возврат — так же.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section class="page" id="catalog">
+  <div class="wrap">
+    <h2>Вещи соседей</h2>
+    <div class="toolbar">
+      <input class="search" id="q" placeholder="Что ищем? Например, «стремянка»" oninput="renderCatalog()">
+      <div id="cats" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <button class="chip" id="freeOnly" onclick="this.classList.toggle('on');renderCatalog()">Только бесплатно</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- BUILDING -->
+<section class="page" id="building">
+  <div class="wrap">
+    <h2>Схема дома</h2>
+    <p class="meta" style="font-size:16px">Светящиеся окна — квартиры, где есть вещи для соседей. Нажмите на этаж.</p>
+    <div class="bld-wrap" style="margin-top:56px">
+      <div class="building" id="bld"><div class="roof"></div></div>
+      <div class="floor-panel" id="floorPanel"><h3>Выберите этаж</h3><p class="meta">Нажмите на этаж слева, чтобы увидеть, чем делятся соседи.</p>
+        <div class="legend"><span><i style="background:var(--mustard)"></i>есть вещи</span><span><i style="background:#2f3b5a"></i>пока нет</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALC -->
+<section class="page" id="calc">
+  <div class="wrap">
+    <h2>Купить или взять у соседа?</h2>
+    <p class="meta" style="font-size:16px">Сравниваем три варианта за выбранный срок: покупка, прокат и «Соседская полка».</p>
+    <div class="calc" style="margin-top:18px">
+      <div class="panel">
+        <label class="f">Вещь</label>
+        <select id="cItem" onchange="fillCalc()"></select>
+        <label class="f">Цена новой, ₽</label>
+        <input type="number" id="cPrice" min="0" oninput="calc()">
+        <label class="f">Прокат, ₽ за сутки</label>
+        <input type="number" id="cRent" min="0" oninput="calc()">
+        <label class="f">Сколько дней в году нужна: <span id="cDaysV"></span></label>
+        <input type="range" id="cDays" min="1" max="60" value="4" oninput="calc()">
+        <label class="f">Срок сравнения: <span id="cYearsV"></span></label>
+        <input type="range" id="cYears" min="1" max="5" value="3" oninput="calc()">
+        <p class="meta" style="margin-top:12px">У соседа дешевле проката на 50% — это стартовый тариф сервиса. Источники цен — в README проекта.</p>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:20px">Итого за <span id="cYearsT"></span></h3>
+        <div class="bars" id="bars"></div>
+        <div class="verdict" id="verdict"></div>
+        <p class="meta" id="breakeven" style="margin-top:12px"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADD -->
+<section class="page" id="add">
+  <div class="wrap" style="max-width:720px">
+    <h2>Поделиться вещью</h2>
+    <p class="meta" style="font-size:16px">Вещь сразу появится в каталоге и на схеме дома.</p>
+    <form class="panel" id="addForm" style="margin-top:18px">
+      <label class="f">Название</label>
+      <input type="text" id="aName" required maxlength="40" placeholder="Например, «Шуруповёрт Bosch»">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="f">Категория</label><select id="aCat"></select></div>
+        <div><label class="f">Этаж</label><select id="aFloor"></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="f">Цена за сутки, ₽ (0 — бесплатно)</label><input type="number" id="aPrice" min="0" value="0"></div>
+        <div><label class="f">Залог, ₽</label><input type="number" id="aDeposit" min="0" value="0"></div>
+      </div>
+      <label class="f">Пара слов о вещи</label>
+      <textarea id="aDesc" rows="2" maxlength="120" placeholder="Комплектация, состояние, как передаю"></textarea>
+      <button class="btn" style="margin-top:18px;width:100%">Выложить на полку</button>
+    </form>
+  </div>
+</section>
+
+<!-- MY -->
+<section class="page" id="my">
+  <div class="wrap" style="max-width:760px">
+    <h2>Мои брони</h2>
+    <div id="myList" style="margin-top:18px"></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">© 2026 «Соседская полка» — учебный прототип. Данные о вещах и соседях демонстрационные.</div></footer>
+
+<div class="mnav">
+  <button data-p="home" class="on"><span>⌂</span>Главная</button>
+  <button data-p="catalog"><span>◫</span>Вещи</button>
+  <button data-p="building"><span>▦</span>Дом</button>
+  <button data-p="calc"><span>₽</span>Выгода</button>
+  <button data-p="my"><span>✓</span>Брони</button>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS={tools:"Инструмент",home:"Дом и уборка",kids:"Детское",out:"Отдых и спорт",party:"Праздник"};
+const EMO={tools:"🔨",home:"🧽",kids:"🧸",out:"⛺",party:"🎉"};
+const BG={tools:"#F6D6CC",home:"#DDEFE9",kids:"#FBEBC6",out:"#DCE6D8",party:"#E9E1F3"};
+const FLOORS=12;
+// rent/new prices for calculator: see README (sources)
+const SEED=[
+ {id:1,name:"Перфоратор Makita",cat:"tools",floor:7,flat:"7А",owner:"Игорь",price:250,deposit:3000,desc:"SDS-plus, кейс, 3 бура",rent:485,newp:13000},
+ {id:2,name:"Стремянка-трансформер 4×4",cat:"tools",floor:3,flat:"3Б",owner:"Ольга",price:200,deposit:2000,desc:"Алюминиевая, до 4,6 м",rent:745,newp:16000},
+ {id:3,name:"Болгарка 230 мм",cat:"tools",floor:11,flat:"11В",owner:"Тимур",price:150,deposit:2000,desc:"Диски в комплекте",rent:395,newp:11280},
+ {id:4,name:"Палатка 2-местная",cat:"out",floor:5,flat:"5Г",owner:"Аня",price:0,deposit:1000,desc:"Outventure Dome 2, коврики",rent:500,newp:3400},
+ {id:5,name:"Моющий пылесос",cat:"home",floor:9,flat:"9А",owner:"Сергей",price:700,deposit:5000,desc:"Для диванов и ковров",rent:2300,newp:55000},
+ {id:6,name:"Детские весы",cat:"kids",floor:2,flat:"2В",owner:"Марина",price:0,deposit:500,desc:"Точность до 1 г",rent:100,newp:4000},
+ {id:7,name:"Велокресло детское",cat:"kids",floor:7,flat:"7Г",owner:"Дима",price:0,deposit:1000,desc:"До 22 кг",rent:60,newp:9000},
+ {id:8,name:"Проектор + экран",cat:"party",floor:12,flat:"12Б",owner:"Лена",price:400,deposit:5000,desc:"Full HD, для кино во дворе",rent:1500,newp:30000},
+ {id:9,name:"Шатёр 3×3",cat:"party",floor:4,flat:"4А",owner:"Паша",price:300,deposit:3000,desc:"Для дачи и праздников",rent:800,newp:9000},
+ {id:10,name:"Лазерный уровень",cat:"tools",floor:10,flat:"10Г",owner:"Рустам",price:150,deposit:2500,desc:"Крест, штатив",rent:400,newp:8000},
+ {id:11,name:"Сушилка для обуви",cat:"home",floor:6,flat:"6Б",owner:"Вика",price:0,deposit:0,desc:"Отдаю на зиму пользоваться",rent:0,newp:1500},
+ {id:12,name:"Рюкзак 70 л",cat:"out",floor:8,flat:"8А",owner:"Кирилл",price:0,deposit:1500,desc:"С дождевиком",rent:300,newp:9000}
+];
+let LS={};
+try{LS=JSON.parse(localStorage.getItem('polka')||'{}')}catch(e){LS={}}
+let items=LS.items||SEED.slice();
+let bookings=LS.bookings||[];
+function save(){try{localStorage.setItem('polka',JSON.stringify({items,bookings}))}catch(e){}}
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+
+// navigation
+function go(p){
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id===p));
+  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  if(p==='catalog')renderCatalog(); if(p==='building')renderBuilding(); if(p==='my')renderMy(); if(p==='calc')calc();
+  window.scrollTo(0,0); try{history.replaceState(null,'','#'+p)}catch(e){}
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+
+// stats + hero art
+function renderStats(){
+  $('#stItems').textContent=items.length;
+  $('#stFloors').textContent=new Set(items.map(i=>i.floor)).size;
+  $('#stFree').textContent=items.filter(i=>!i.price).length;
+  const g=$('#artWins');g.innerHTML='';
+  const lit=new Set(items.map(i=>i.floor%6));
+  for(let r=0;r<6;r++)for(let c=0;c<4;c++){
+    const on=lit.has(r)&&(c+r)%2===0;
+    g.insertAdjacentHTML('beforeend',`<rect x="${105+c*56}" y="${132+r*28}" width="42" height="20" rx="4" fill="${on?'#E9B23C':'#33415f'}"/>`)
+  }
+}
+
+// catalog
+let curCat='all';
+function renderCats(){
+  const box=$('#cats');box.innerHTML='';
+  [['all','Все']].concat(Object.entries(CATS)).forEach(([k,v])=>{
+    const b=document.createElement('button');b.className='chip'+(k===curCat?' on':'');b.textContent=v;
+    b.onclick=()=>{curCat=k;renderCats();renderCatalog()};box.appendChild(b);
+  });
+}
+function card(i){
+  return `<div class="card"><div class="pic" style="background:${BG[i.cat]}">${EMO[i.cat]}</div><div class="body">
+    <span class="tag" style="align-self:flex-start">${CATS[i.cat]}</span>
+    <h3>${esc(i.name)}</h3><div class="meta">${i.floor} этаж · кв. ${esc(i.flat)} · ${esc(i.owner)}</div>
+    <div class="meta">${esc(i.desc||'')}</div>
+    <div class="row"><span class="price ${i.price?'':'free'}">${i.price?i.price+' ₽/сут':'бесплатно'}</span>
+    <button class="btn small" onclick="openBooking(${i.id})">Забронировать</button></div></div></div>`;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderCatalog(){
+  const q=$('#q').value.trim().toLowerCase(), free=$('#freeOnly').classList.contains('on');
+  const list=items.filter(i=>(curCat==='all'||i.cat===curCat)&&(!free||!i.price)&&(!q||(i.name+' '+i.desc).toLowerCase().includes(q)));
+  $('#grid').innerHTML=list.length?list.map(card).join(''):`<div class="empty">Ничего не нашли. Попросите соседей — <a href="#" onclick="go('add');return false">или поделитесь сами</a>.</div>`;
+}
+
+// booking modal with calendar
+let bk={item:null,month:0,start:null,end:null};
+function dayKey(d){return d.toISOString().slice(0,10)}
+function busyDays(id){const s=new Set();bookings.filter(b=>b.item===id).forEach(b=>{let d=new Date(b.start);const e=new Date(b.end);while(d<=e){s.add(dayKey(d));d.setDate(d.getDate()+1)}});
+  // demo: some days booked by neighbours
+  const base=new Date();base.setHours(12,0,0,0);[3,4,11].forEach(k=>{const d=new Date(base);d.setDate(d.getDate()+k+(id%3));s.add(dayKey(d))});return s}
+function openBooking(id){bk={item:items.find(i=>i.id===id),month:0,start:null,end:null};drawSheet();$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+function drawSheet(){
+  const i=bk.item, busy=busyDays(i.id);
+  const today=new Date();today.setHours(12,0,0,0);
+  const m=new Date(today.getFullYear(),today.getMonth()+bk.month,1,12);
+  const first=(m.getDay()+6)%7, days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  let cells='';['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d=>cells+=`<div class="dh">${d}</div>`);
+  for(let k=0;k<first;k++)cells+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const dt=new Date(m.getFullYear(),m.getMonth(),d,12), key=dayKey(dt);
+    const dis=dt<today||busy.has(key);
+    let cls='';if(bk.start&&key===bk.start)cls='sel';if(bk.end&&key===bk.end)cls='sel';
+    if(bk.start&&bk.end&&key>bk.start&&key<bk.end)cls='mid';
+    cells+=`<button ${dis?'disabled':''} class="${cls}" onclick="pick('${key}')">${d}</button>`;
+  }
+  const n=bk.start?(bk.end?Math.round((new Date(bk.end)-new Date(bk.start))/864e5)+1:1):0;
+  const cost=n*i.price, fee=Math.round(cost*0.12);
+  $('#sheet').innerHTML=`<button class="close" onclick="closeModal()">×</button>
+   <span class="tag">${CATS[i.cat]} · ${i.floor} этаж</span><h2 style="font-size:22px;margin-top:10px">${esc(i.name)}</h2>
+   <p class="meta">Владелец: ${esc(i.owner)}, кв. ${esc(i.flat)}. ${esc(i.desc||'')}</p>
+   <div class="cal-head"><button onclick="bk.month=Math.max(0,bk.month-1);drawSheet()">‹</button><b>${m.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</b><button onclick="bk.month=Math.min(2,bk.month+1);drawSheet()">›</button></div>
+   <div class="cal">${cells}</div>
+   <p class="meta" style="margin:8px 0 0">Выберите первый и последний день. Зачёркнутые дни заняты.</p>
+   <div class="sum"><div><span>Дней</span><b>${n||'—'}</b></div><div><span>Аренда</span><b>${i.price?fmt(cost):'бесплатно'}</b></div>
+   <div><span>Сервисный сбор 12%</span><b>${i.price?fmt(fee):'0 ₽'}</b></div>
+   <div><span>Залог (заморозка на карте)</span><b>${fmt(i.deposit)}</b></div></div>
+   <button class="btn" style="width:100%;margin-top:14px" ${n?'':'disabled style="opacity:.5;width:100%;margin-top:14px"'} onclick="confirmBooking(${n},${cost+fee})">Подтвердить бронь</button>`;
+}
+function pick(key){
+  if(!bk.start||bk.end){bk.start=key;bk.end=null}
+  else if(key<bk.start){bk.start=key}
+  else{ // check no busy days in between
+    const busy=busyDays(bk.item.id);let d=new Date(bk.start);const e=new Date(key);let ok=true;
+    while(d<=e){if(busy.has(dayKey(d)))ok=false;d.setDate(d.getDate()+1)}
+    if(!ok){toast('В этом промежутке вещь уже занята');return}
+    bk.end=key;
+  }
+  drawSheet();
+}
+function confirmBooking(n,total){
+  bookings.push({id:Date.now(),item:bk.item.id,start:bk.start,end:bk.end||bk.start,days:n,total});
+  save();closeModal();updateBadge();toast('Готово! Сосед получил запрос');
+}
+function updateBadge(){$('#myCount').textContent=bookings.length}
+
+// building
+function renderBuilding(){
+  const b=$('#bld');b.querySelectorAll('.floor,.door').forEach(e=>e.remove());
+  for(let f=FLOORS;f>=1;f--){
+    const row=document.createElement('div');row.className='floor';row.dataset.f=f;
+    let w=`<span class="fn">${f}</span>`;
+    ['А','Б','В','Г'].forEach(l=>{const n=items.filter(i=>i.floor===f&&i.flat===f+l).length;w+=`<div class="win ${n?'has':''}" data-n="${n||''}"></div>`});
+    row.innerHTML=w;row.onclick=()=>showFloor(f);b.appendChild(row);
+  }
+  b.insertAdjacentHTML('beforeend','<div class="door"></div>');
+}
+function showFloor(f){
+  document.querySelectorAll('.floor').forEach(r=>r.classList.toggle('on',+r.dataset.f===f));
+  const list=items.filter(i=>i.floor===f);
+  $('#floorPanel').innerHTML=`<h3>${f} этаж</h3>`+(list.length?`<p class="meta">${list.length} ${plural(list.length,'вещь','вещи','вещей')} у соседей</p><div class="grid" style="margin-top:14px">${list.map(card).join('')}</div>`:`<p class="meta">На этом этаже пока никто не делится. <a href="#" onclick="go('add');return false">Станьте первым!</a></p>`);
+}
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c}
+
+// calculator
+function fillSelects(){
+  $('#cItem').innerHTML=items.filter(i=>i.rent>0).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')+'<option value="0">Своя вещь…</option>';
+  $('#aCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('#aFloor').innerHTML=Array.from({length:FLOORS},(_,k)=>`<option>${k+1}</option>`).join('');
+}
+function fillCalc(){const i=items.find(x=>x.id==$('#cItem').value);if(i){$('#cPrice').value=i.newp;$('#cRent').value=i.rent}calc()}
+function calc(){
+  const P=+$('#cPrice').value||0, R=+$('#cRent').value||0, d=+$('#cDays').value, y=+$('#cYears').value;
+  $('#cDaysV').textContent=d+' '+plural(d,'день','дня','дней');$('#cYearsV').textContent=y+' '+plural(y,'год','года','лет');
+  $('#cYearsT').textContent=y+' '+plural(y,'год','года','лет');
+  const buy=P, rent=R*d*y, share=R*0.5*d*y*1.12;
+  const mx=Math.max(buy,rent,share,1);
+  const rows=[['Купить свою',buy,'#1F2A44'],['Прокат',rent,'#D9573B'],['Соседская полка',share,'#1F8A86']];
+  $('#bars').innerHTML=rows.map(([l,v,c])=>`<div><div class="bar-l"><span>${l}</span><span>${fmt(v)}</span></div><div class="bar"><div style="width:${v/mx*100}%;background:${c}"></div></div></div>`).join('');
+  const best=rows.slice().sort((a,b)=>a[1]-b[1])[0][0];
+  const v=$('#verdict');
+  if(best==='Купить свою'){v.className='verdict buy';v.textContent='Покупка выгоднее: вещь нужна часто. Можно купить и сдавать соседям — она окупится быстрее.'}
+  else if(best==='Соседская полка'){v.className='verdict share';v.textContent=`Возьмите у соседа: сэкономите ${fmt(buy-share)} по сравнению с покупкой.`}
+  else{v.className='verdict rent';v.textContent='Прокат выгоднее всего.'}
+  const be=R?Math.ceil(P/R):0, be2=R?Math.ceil(P/(R*0.5*1.12)):0;
+  $('#breakeven').textContent=R?`Точка безубыточности: покупка окупается, если вещь нужна больше ${be} дн. проката или ${be2} дн. у соседа за весь срок.`:'';
+}
+
+// add form
+$('#addForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=+$('#aFloor').value;const flats=['А','Б','В','Г'];
+  const it={id:Date.now(),name:$('#aName').value.trim(),cat:$('#aCat').value,floor:f,flat:f+flats[Math.floor(Math.random()*4)],owner:'Вы',
+    price:Math.max(0,+$('#aPrice').value||0),deposit:Math.max(0,+$('#aDeposit').value||0),desc:$('#aDesc').value.trim(),rent:0,newp:0};
+  if(!it.name){toast('Введите название');return}
+  items.unshift(it);save();e.target.reset();renderStats();fillSelects();toast('Вещь на полке! Её видят все соседи');go('catalog');
+};
+
+// my bookings
+function renderMy(){
+  const box=$('#myList');
+  if(!bookings.length){box.innerHTML='<div class="empty">Броней пока нет. <a href="#" onclick="go(\'catalog\');return false">Найдите вещь у соседей</a></div>';return}
+  box.innerHTML=bookings.slice().reverse().map(b=>{const i=items.find(x=>x.id===b.item)||{name:'Вещь',floor:'?',flat:''};
+    const d1=new Date(b.start).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}), d2=new Date(b.end).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+    return `<div class="my-item"><div><b>${esc(i.name)}</b><div class="meta">${d1}${b.end!==b.start?' — '+d2:''} · ${i.floor} этаж, кв. ${esc(i.flat)}</div></div>
+      <div style="text-align:right"><div class="price">${b.total?fmt(b.total):'бесплатно'}</div><button class="chip" style="margin-top:6px" onclick="cancelB(${b.id})">Отменить</button></div></div>`}).join('');
+}
+function cancelB(id){bookings=bookings.filter(b=>b.id!==id);save();updateBadge();renderMy();toast('Бронь отменена')}
+
+// init
+fillSelects();renderCats();renderStats();updateBadge();fillCalc();
+const h=location.hash.slice(1);if(['catalog','building','calc','add','my'].includes(h))go(h);
+</script>
+</body>
+</html>
